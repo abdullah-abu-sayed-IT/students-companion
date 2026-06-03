@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Student Hub API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tasks
+    description: Daily task operations
+  - name: schedule
+    description: Class schedule operations
+  - name: assignments
+    description: Assignment and deadline operations
+  - name: grades
+    description: Grade and GPA tracking operations
+  - name: pomodoro
+    description: Pomodoro session operations
+  - name: dashboard
+    description: Dashboard summary operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,377 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - in: query
+          name: date
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: completed
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /schedule:
+    get:
+      operationId: listClasses
+      tags: [schedule]
+      summary: List all classes
+      responses:
+        "200":
+          description: List of classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassEntry"
+    post:
+      operationId: createClass
+      tags: [schedule]
+      summary: Create a class entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassEntry"
+
+  /schedule/{id}:
+    patch:
+      operationId: updateClass
+      tags: [schedule]
+      summary: Update a class entry
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassEntry"
+    delete:
+      operationId: deleteClass
+      tags: [schedule]
+      summary: Delete a class entry
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /assignments:
+    get:
+      operationId: listAssignments
+      tags: [assignments]
+      summary: List all assignments
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Create an assignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}:
+    patch:
+      operationId: updateAssignment
+      tags: [assignments]
+      summary: Update an assignment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+    delete:
+      operationId: deleteAssignment
+      tags: [assignments]
+      summary: Delete an assignment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /grades:
+    get:
+      operationId: listGrades
+      tags: [grades]
+      summary: List all grades
+      responses:
+        "200":
+          description: List of grades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Grade"
+    post:
+      operationId: createGrade
+      tags: [grades]
+      summary: Create a grade entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+
+  /grades/{id}:
+    patch:
+      operationId: updateGrade
+      tags: [grades]
+      summary: Update a grade entry
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+    delete:
+      operationId: deleteGrade
+      tags: [grades]
+      summary: Delete a grade entry
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /grades/gpa:
+    get:
+      operationId: getGpa
+      tags: [grades]
+      summary: Get current GPA summary
+      responses:
+        "200":
+          description: GPA summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GpaSummary"
+
+  /pomodoro:
+    get:
+      operationId: listPomodoroSessions
+      tags: [pomodoro]
+      summary: List pomodoro sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PomodoroSession"
+    post:
+      operationId: createPomodoroSession
+      tags: [pomodoro]
+      summary: Record a completed pomodoro session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PomodoroInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PomodoroSession"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard overview summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /assignments/upcoming:
+    get:
+      operationId: getUpcomingAssignments
+      tags: [assignments]
+      summary: Get upcoming assignments due in the next 7 days
+      responses:
+        "200":
+          description: Upcoming assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +416,297 @@ components:
       required:
         - status
 
+    Task:
+      type: object
+      required: [id, title, completed, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: string
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        completed:
+          type: boolean
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: string
+
+    ClassEntry:
+      type: object
+      required: [id, subject, dayOfWeek, startTime, endTime]
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        teacher:
+          type: ["string", "null"]
+        room:
+          type: ["string", "null"]
+        dayOfWeek:
+          type: integer
+          description: "0=Monday, 6=Sunday"
+        startTime:
+          type: string
+          description: "HH:MM format"
+        endTime:
+          type: string
+          description: "HH:MM format"
+        color:
+          type: ["string", "null"]
+
+    ClassInput:
+      type: object
+      required: [subject, dayOfWeek, startTime, endTime]
+      properties:
+        subject:
+          type: string
+          minLength: 1
+        teacher:
+          type: string
+        room:
+          type: string
+        dayOfWeek:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: string
+        color:
+          type: string
+
+    ClassUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+        teacher:
+          type: string
+        room:
+          type: string
+        dayOfWeek:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: string
+        color:
+          type: string
+
+    Assignment:
+      type: object
+      required: [id, title, subject, dueDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        description:
+          type: ["string", "null"]
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, submitted, graded]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        createdAt:
+          type: string
+
+    AssignmentInput:
+      type: object
+      required: [title, subject, dueDate]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        subject:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, submitted, graded]
+        priority:
+          type: string
+          enum: [low, medium, high]
+
+    AssignmentUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, submitted, graded]
+        priority:
+          type: string
+          enum: [low, medium, high]
+
+    Grade:
+      type: object
+      required: [id, subject, score, maxScore, createdAt]
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        assessmentName:
+          type: string
+        score:
+          type: number
+        maxScore:
+          type: number
+        weight:
+          type: ["number", "null"]
+        semester:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    GradeInput:
+      type: object
+      required: [subject, assessmentName, score, maxScore]
+      properties:
+        subject:
+          type: string
+          minLength: 1
+        assessmentName:
+          type: string
+          minLength: 1
+        score:
+          type: number
+        maxScore:
+          type: number
+        weight:
+          type: number
+        semester:
+          type: string
+
+    GradeUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+        assessmentName:
+          type: string
+        score:
+          type: number
+        maxScore:
+          type: number
+        weight:
+          type: number
+        semester:
+          type: string
+
+    GpaSummary:
+      type: object
+      required: [gpa, totalSubjects, averageScore]
+      properties:
+        gpa:
+          type: number
+        totalSubjects:
+          type: integer
+        averageScore:
+          type: number
+        bySubject:
+          type: array
+          items:
+            type: object
+            required: [subject, average]
+            properties:
+              subject:
+                type: string
+              average:
+                type: number
+
+    PomodoroSession:
+      type: object
+      required: [id, duration, createdAt]
+      properties:
+        id:
+          type: integer
+        duration:
+          type: integer
+          description: Duration in minutes
+        label:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PomodoroInput:
+      type: object
+      required: [duration]
+      properties:
+        duration:
+          type: integer
+          description: Duration in minutes
+        label:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [pendingTasks, completedTasksToday, upcomingAssignments, overdueAssignments, gpa, pomodoroSessionsToday]
+      properties:
+        pendingTasks:
+          type: integer
+        completedTasksToday:
+          type: integer
+        upcomingAssignments:
+          type: integer
+        overdueAssignments:
+          type: integer
+        gpa:
+          type: number
+        pomodoroSessionsToday:
+          type: integer
+        todayClasses:
+          type: integer
